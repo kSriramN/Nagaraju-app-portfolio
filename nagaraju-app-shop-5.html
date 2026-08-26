@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>Nagaraju Kanapuram — App Shelf</title>
+<style>
+:root{
+  --bg:#070b14;--panel:#0d1422;--panel2:#111b2c;--text:#ffffff;--muted:#b8c4d5;
+  --line:rgba(255,255,255,.09);--blue:#36b9ff;--purple:#8b6cff;--green:#45d98a;
+  --pink:#ff5796;--orange:#ff9d43;--gold:#e8c76c
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 50% -10%,rgba(54,185,255,.12),transparent 430px),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{width:min(680px,100%);margin:auto;padding:0 14px 36px}
+header{position:sticky;top:0;z-index:20;background:rgba(7,11,20,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);margin:0 -14px;padding:13px 14px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.name{font-weight:850;font-size:17px;letter-spacing:-.035em}.name span{color:var(--blue)}
+.menu{width:42px;height:42px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;color:#f0f5fb;font-size:22px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.hero{padding:25px 2px 19px}
+.hero h1{font-size:30px;letter-spacing:-.055em;margin:0 0 8px}
+.hero p{margin:0;color:#e1e7f0;font-size:13px;line-height:1.55;max-width:570px}
+.meta{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+.meta span{font-size:10px;color:#aab8cb;border:1px solid var(--line);padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.025)}
+.toolbar{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.filter{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:#c3cedd;padding:8px 11px;border-radius:999px;font-size:10px}
+.filter.active{background:rgba(54,185,255,.12);border-color:rgba(54,185,255,.4);color:#fff}
+.section-label{display:flex;align-items:center;justify-content:space-between;margin:8px 1px 9px}
+.section-label h2{font-size:12px;text-transform:uppercase;letter-spacing:.13em;margin:0;color:#e5ebf5}
+.count{color:#a8b6c9;font-size:10px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.capsule{
+  min-width:0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(15,27,46,.95),rgba(9,16,29,.96));
+  padding:11px;display:flex;align-items:center;gap:10px;transition:.18s ease;position:relative
+}
+.capsule:hover{border-color:rgba(54,185,255,.35);transform:translateY(-1px)}
+.capsule:active{transform:scale(.985)}
+.app-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 40px;font-size:18px;background:var(--ic,#20365a)}
+.info{min-width:0}.info h3{font-size:13px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info small{font-size:9px;color:#b6c2d3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platform{font-size:8px;color:#9eacc0;margin-top:5px}
+.web .capsule{min-height:66px}.android .capsule{min-height:68px}
+.details{
+  position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.68);display:none;align-items:flex-end
+}
+.details.open{display:flex}
+.sheet{width:min(680px,100%);margin:auto;background:#0c1524;border:1px solid rgba(255,255,255,.11);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 17px 22px;box-shadow:0 -25px 70px rgba(0,0,0,.45);animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:12px}.sheet .app-icon{width:50px;height:50px;flex-basis:50px}
+.sheet h3{margin:0;font-size:20px}.sheet .category{color:#6fd0ff;font-size:10px;margin-top:3px}
+.close{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#aebbd0}
+.sheet p{color:#e0e7f1;font-size:13px;line-height:1.6;margin:16px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:9px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:#c3cedd}
+.open-btn{display:block;text-align:center;margin-top:17px;padding:12px;border-radius:12px;background:linear-gradient(100deg,#249edb,#5865ff);color:white;font-weight:800;font-size:13px}
+.menu-panel{position:fixed;inset:0;z-index:35;display:none;background:rgba(0,0,0,.55)}
+.menu-panel.open{display:block}
+.menu-box{position:absolute;right:12px;top:65px;width:225px;background:#0e1727;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.menu-box button{width:100%;border:0;background:transparent;color:#f2f5fa;text-align:left;padding:12px;border-radius:10px;font-size:12px}
+.menu-box button:hover{background:rgba(255,255,255,.06)}
+.menu-note{padding:8px 12px 10px;color:#64748a;font-size:9px;border-top:1px solid var(--line);margin-top:5px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:none;align-items:flex-end}
+.modal.open{display:flex}
+.form-box{width:min(680px,100%);margin:auto;background:#0d1727;border-radius:21px 21px 0 0;border:1px solid var(--line);padding:18px}
+.form-box h3{margin:0 0 4px}.form-box p{font-size:11px;color:#c0cbda;margin:0 0 15px}
+.form-grid{display:grid;gap:9px}label{font-size:10px;color:#c5cfdd}
+input,select{width:100%;margin-top:5px;background:#060b14;border:1px solid var(--line);color:white;border-radius:10px;padding:10px;font-size:13px;outline:none}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1;padding:11px;border-radius:10px;font-weight:800}
+.cancel{border:1px solid var(--line);background:transparent;color:#d7e0ec}.save{border:0;background:var(--blue);color:#00101a}
+.empty{grid-column:1/-1;text-align:center;padding:20px;color:#a5b3c5;font-size:11px}
+footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
+@media(max-width:380px){.shelf{grid-template-columns:1fr}.app{padding-left:11px;padding-right:11px}header{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}}
+
+/* Explicit theme support: the page remains readable regardless of browser/OS mode. */
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f3f6fa;
+    --panel:#ffffff;
+    --panel2:#edf2f7;
+    --text:#111827;
+    --muted:#4b5b70;
+    --line:rgba(15,31,52,.14);
+    --blue:#087fca;
+  }
+  body{
+    background:
+      radial-gradient(circle at 50% -10%,rgba(8,127,202,.09),transparent 430px),
+      var(--bg);
+    color:#111827;
+  }
+  body:before{
+    background-image:
+      linear-gradient(rgba(15,31,52,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(15,31,52,.035) 1px,transparent 1px);
+  }
+  header{
+    background:rgba(243,246,250,.94);
+    border-bottom-color:rgba(15,31,52,.14);
+  }
+  .name{color:#111827}.name span{color:#087fca}
+  .menu{
+    background:#f8fafc;
+    color:#182536;
+    border-color:rgba(15,31,52,.18);
+    box-shadow:0 3px 10px rgba(15,31,52,.08);
+  }
+  .hero h1{color:#111827}
+  .hero p{color:#35465b}
+  .meta span{
+    color:#415269;
+    background:#ffffff;
+    border-color:rgba(15,31,52,.13);
+  }
+  .filter{
+    color:#42536a;
+    border-color:rgba(15,31,52,.14);
+  }
+  .filter.active,.filter:hover{
+    background:rgba(8,127,202,.10);
+    border-color:rgba(8,127,202,.42);
+    color:#112238;
+  }
+  .section-label h2{color:#1e2d42}
+  .count{color:#607087}
+  .capsule{
+    background:linear-gradient(145deg,#ffffff,#f5f8fb);
+    border-color:rgba(15,31,52,.14);
+    box-shadow:0 2px 7px rgba(15,31,52,.035);
+  }
+  .capsule:hover{
+    border-color:rgba(8,127,202,.36);
+    box-shadow:0 6px 18px rgba(15,31,52,.07);
+  }
+  .info h3{color:#101827}
+  .info small{color:#53647a}
+  .platform{color:#687991}
+  .sheet,.form-box,.menu-box{
+    background:#ffffff;
+    color:#101827;
+    border-color:rgba(15,31,52,.14);
+  }
+  .sheet h3,.form-box h3{color:#101827}
+  .sheet .category{color:#087fca}
+  .sheet p{color:#34465d}
+  .tag{
+    color:#52647b;
+    border-color:rgba(15,31,52,.13);
+  }
+  .close,.cancel{
+    color:#33445a;
+    background:#f4f7fb;
+    border-color:rgba(15,31,52,.14);
+  }
+  .menu-box button{
+    color:#182536;
+  }
+  .menu-box button:hover{
+    background:#eef3f8;
+  }
+  .menu-note{
+    color:#687991;
+    border-top-color:rgba(15,31,52,.11);
+  }
+  input,select{
+    background:#f7f9fc;
+    color:#101827;
+    border-color:rgba(15,31,52,.15);
+  }
+  input::placeholder{color:#8290a3}
+  label{color:#52647b}
+  .empty{color:#687991}
+  footer{color:#697990}
+}
+/* Make the app's own colors win over browser text-color adjustments. */
+.app,.app *{forced-color-adjust:none}
+
+
+
+@media (prefers-color-scheme: dark){
+  .app,.app h1,.app h2,.app h3,.app p,.app span,.app small,.app label,
+  .app button,.app a,.app .name,.app .info h3,.app .info small,.app .platform,
+  .app .section-label h2,.app .count,.app .filter,.app .meta span,
+  .app .sheet h3,.app .sheet p,.app .sheet .category,.app .tag{
+    color-scheme:dark;
+  }
+  .info h3{color:#ffffff !important}
+  .info small{color:#c1ccda !important}
+  .platform{color:#aebacc !important}
+  .section-label h2{color:#eaf0f8 !important}
+  .count{color:#9eacc0 !important}
+  .filter{color:#c7d2df !important}
+  .hero p{color:#e0e7f1 !important}
+  .meta span{color:#d4deea !important}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <div class="name">Nagaraju <span>Kanapuram</span></div>
+    <button class="menu" id="menuBtn" aria-label="Settings">☰</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Ideas turned into apps.</h1>
+  <p>Technology enthusiast and app builder who uses AI and technology to create useful solutions for everyday problems.</p>
+  <div class="meta"><span id="totalMeta">11 apps</span><span>Web + Android</span><span>Always building</span></div>
+</section>
+
+<div class="toolbar" id="filters">
+  <button class="filter active" data-filter="All">All</button>
+  <button class="filter" data-filter="Productivity">Productivity</button>
+  <button class="filter" data-filter="Finance">Finance</button>
+  <button class="filter" data-filter="Shopping">Shopping</button>
+  <button class="filter" data-filter="Lifestyle">Lifestyle</button>
+  <button class="filter" data-filter="Spiritual">Spiritual</button>
+  <button class="filter" data-filter="Android">Android</button>
+</div>
+
+<section class="web">
+  <div class="section-label"><h2>Web shelf</h2><span class="count" id="webCount"></span></div>
+  <div class="shelf" id="webShelf"></div>
+</section>
+
+<section class="android" style="margin-top:22px">
+  <div class="section-label"><h2>Android shelf</h2><span class="count" id="androidCount"></span></div>
+  <div class="shelf" id="androidShelf"></div>
+</section>
+</main>
+
+<footer>© 2026 Nagaraju Kanapuram · Build · Learn · Improve · Repeat.</footer>
+</div>
+
+<div class="details" id="details">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="menu-panel" id="menuPanel">
+  <div class="menu-box">
+    <button id="addBtn">＋ Add new app</button>
+    <button id="clearBtn">↻ Reset added apps</button>
+    <div class="menu-note">New apps are saved in this browser.</div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="form-box">
+    <h3>Add new app</h3>
+    <p>Add a project to your personal app shelf.</p>
+    <form id="form">
+      <div class="form-grid">
+        <label>Name<input id="fName" required placeholder="My App"></label>
+        <label>URL<input id="fUrl" type="url" required placeholder="https://example.com"></label>
+        <label>Short description<input id="fDesc" required placeholder="What does it do?"></label>
+        <label>Category<select id="fCat">
+          <option>Productivity</option><option>Finance</option><option>Shopping</option><option>Lifestyle</option>
+          <option>Spiritual</option><option>Food</option><option>Utility</option><option>Game</option><option>Other</option>
+        </select></label>
+        <label>Platform<select id="fPlatform"><option>Web</option><option>Android</option></select></label>
+      </div>
+      <div class="actions"><button type="button" class="cancel" id="formCancel">Cancel</button><button class="save">Add to shelf</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const builtIn=[
+ {name:"Book-ed",cat:"Productivity",type:"Web",icon:"🔖",color:"#653dc7",desc:"Save, organise and revisit important bookmarks in one place.",tags:["Bookmarks","Utility"],url:"https://ksriramn.github.io/Book-ed/"},
+ {name:"FocusFlow",cat:"Productivity",type:"Web",icon:"✓",color:"#15964a",desc:"Stay focused, plan tasks and get more done with a minimal interface.",tags:["Tasks","Productivity"],url:"https://ksriramn.github.io/focusflow/"},
+ {name:"Time Tracker",cat:"Productivity",type:"Web",icon:"◷",color:"#e97910",desc:"Track time spent on tasks and understand where your working hours go.",tags:["Time","Tasks"],url:"https://ksriramn.github.io/Time_tracker/"},
+ {name:"Diksuchi",cat:"Productivity",type:"Web",icon:"➤",color:"#208de8",desc:"Plan, prioritise and achieve your goals with clarity and direction.",tags:["Tasks","Planning"],url:"https://ksriramn.github.io/Diksuchi/"},
+ {name:"Paisa Tracker",cat:"Finance",type:"Web",icon:"₹",color:"#19a957",desc:"Track expenses, manage budgets and take a clearer view of your finances.",tags:["Expenses","Finance"],url:"https://ksriramn.github.io/Paisa_trac_ker/"},
+ {name:"SaveKart",cat:"Shopping",type:"Web",icon:"🛒",color:"#e93577",desc:"Smart shopping made simple — discover, compare and save.",tags:["Shopping","MVP"],url:"https://savekart-mvp.netlify.app"},
+ {name:"Daampatyam",cat:"Lifestyle",type:"Web",icon:"♡",color:"#ed7d22",desc:"A lifestyle experience exploring relationships, understanding and everyday married life.",tags:["Lifestyle","Relationships"],url:"https://daampatyam.netlify.app/"},
+ {name:"Antar Yatra",cat:"Spiritual",type:"Web",icon:"🪷",color:"#8355d8",desc:"A spiritual companion for reflection, sankalpa, darshan, mantras and inner growth.",tags:["Spiritual","Reflection"],url:"https://antar-yatra.netlify.app/"},
+ {name:"Svadisht",cat:"Food",type:"Android",icon:"🍛",color:"#e34e37",desc:"Discover food, recipes and a delightful mobile experience.",tags:["Food","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.svadisht"},
+ {name:"Intent Launcher",cat:"Utility",type:"Android",icon:"⌘",color:"#5b4be1",desc:"Quick access to Android intents and actions through a lightweight launcher.",tags:["Utility","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.intentlauncher"},
+ {name:"Festival Pop Adventure",cat:"Game",type:"Android",icon:"🎮",color:"#e84e82",desc:"A fun game for children with colourful levels and playful adventures.",tags:["Game","Kids"],url:"https://play.google.com/store/apps/details?id=com.intellRamTech.festivalpopadventure"}
+];
+
+const key="nagaraju_app_shelf_v1";
+const getCustom=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}};
+const saveCustom=x=>localStorage.setItem(key,JSON.stringify(x));
+const all=()=>[...builtIn,...getCustom()];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let current="All";
+
+function capsule(a,index,isCustom){
+ const el=document.createElement("button");
+ el.type="button";el.className="capsule";el.dataset.cat=a.cat;el.dataset.type=a.type;
+ el.innerHTML=`<span class="app-icon" style="--ic:${esc(a.color||"#254a7b")}">${esc(a.icon||"✦")}</span>
+ <span class="info"><h3>${esc(a.name)}</h3><small>${esc(a.cat)}</small><span class="platform">${esc(a.type)}</span></span>`;
+ el.onclick=()=>showDetails(a,index,isCustom);
+ return el;
+}
+
+function render(){
+ const w=document.getElementById("webShelf"),an=document.getElementById("androidShelf");
+ w.innerHTML="";an.innerHTML="";
+ const apps=all().filter(a=>current==="All"||a.cat===current||a.type===current);
+ let wc=0,ac=0;
+ apps.forEach((a)=>{const isCustom=!builtIn.includes(a);const index=isCustom?getCustom().indexOf(a):-1;
+   const el=capsule(a,index,isCustom);
+   if(a.type==="Android"){an.appendChild(el);ac++}else{w.appendChild(el);wc++}
+ });
+ if(!wc)w.innerHTML='<div class="empty">No apps in this filter.</div>';
+ if(!ac)an.innerHTML='<div class="empty">No Android apps in this filter.</div>';
+ document.getElementById("webCount").textContent=wc+" apps";
+ document.getElementById("androidCount").textContent=ac+" apps";
+ document.getElementById("totalMeta").textContent=all().length+" apps";
+}
+
+function showDetails(a,index,isCustom){
+ const tags=(a.tags||[a.cat,a.type]).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+ document.getElementById("sheet").innerHTML=`
+ <div class="sheet-head"><span class="app-icon" style="--ic:${esc(a.color||"#254a7b")}">${esc(a.icon||"✦")}</span>
+ <div><h3>${esc(a.name)}</h3><div class="category">${esc(a.type)} · ${esc(a.cat)}</div></div>
+ <button class="close" id="closeSheet">×</button></div>
+ <p>${esc(a.desc)}</p><div class="tags">${tags}</div>
+ <a class="open-btn" href="${esc(a.url)}" target="_blank" rel="noopener">Open ${esc(a.name)} ↗</a>
+ ${isCustom?`<button class="open-btn" id="deleteCustom" style="margin-top:8px;background:transparent;border:1px solid var(--line);color:#9aa9bd">Remove from shelf</button>`:""}`;
+ document.getElementById("details").classList.add("open");
+ document.getElementById("closeSheet").onclick=closeDetails;
+ if(isCustom)document.getElementById("deleteCustom").onclick=()=>{const x=getCustom();x.splice(index,1);saveCustom(x);closeDetails();render()};
+}
+function closeDetails(){document.getElementById("details").classList.remove("open")}
+document.getElementById("details").onclick=e=>{if(e.target.id==="details")closeDetails()};
+
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");current=b.dataset.filter;render();
+});
+
+const panel=document.getElementById("menuPanel");
+document.getElementById("menuBtn").onclick=()=>panel.classList.toggle("open");
+panel.onclick=e=>{if(e.target===panel)panel.classList.remove("open")};
+
+document.getElementById("addBtn").onclick=()=>{
+ panel.classList.remove("open");document.getElementById("modal").classList.add("open");document.getElementById("fName").focus();
+};
+document.getElementById("formCancel").onclick=()=>{document.getElementById("modal").classList.remove("open");document.getElementById("form").reset()};
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")document.getElementById("formCancel").click()};
+
+document.getElementById("form").onsubmit=e=>{
+ e.preventDefault();
+ const a={name:fName.value.trim(),url:fUrl.value.trim(),desc:fDesc.value.trim(),cat:fCat.value,type:fPlatform.value,
+   icon:({Productivity:"✓",Finance:"₹",Shopping:"🛒",Lifestyle:"♡",Spiritual:"🪷",Food:"🍛",Utility:"⌘",Game:"🎮",Other:"✦"})[fCat.value],
+   color:"#254a7b",tags:[fCat.value,fPlatform.value]};
+ if(!a.name||!a.desc||!/^https?:\/\//i.test(a.url))return;
+ const x=getCustom();x.push(a);saveCustom(x);document.getElementById("formCancel").click();render();
+};
+
+
+render();
+</script>
+</body>
+</html>
