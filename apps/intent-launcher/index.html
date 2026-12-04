@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intent Launcher | Nagaraju Kanapuram</title>
+<meta name="description" content="A minimal Android launcher for getting to the app you meant to use.">
+<link rel="canonical" href="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/intent-launcher/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Intent Launcher | Nagaraju Kanapuram">
+<meta property="og:description" content="A minimal Android launcher for getting to the app you meant to use.">
+<meta property="og:url" content="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/intent-launcher/">
+<link rel="stylesheet" href="../../spotlights.css">
+</head>
+<body class="story" style="--accent:#c4b3ff">
+<main>
+<nav><a href="../../">Nagaraju Kanapuram’s app shelf</a></nav>
+<article>
+<span class="spot-icon" aria-hidden="true">⌘</span>
+<p class="story-meta">Focus · Android</p>
+<h1>Intent Launcher</h1>
+<p class="lead">A minimal Android launcher for getting to the app you meant to use.</p>
+<h2>Can I open my phone with a purpose?</h2>
+<p>Think of the app you picked up your phone for. Use the launcher to get there directly and see how that changes your usual home-screen routine.</p>
+<div class="links"><a class="launch" href="https://play.google.com/store/apps/details?id=com.intellramtech.intentlauncher">View on Google Play</a>
+<button type="button" id="copy" hidden>Copy page link</button></div>
+<p role="status" id="status"></p>
+<input id="manual" aria-label="Page link to copy" readonly hidden value="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/intent-launcher/">
+</article>
+</main>
+<script>
+const copy = document.getElementById('copy');
+copy.hidden = false;
+copy.onclick = async () => {
+  const status = document.getElementById('status');
+  const link = document.getElementById('manual');
+  try {
+    await navigator.clipboard.writeText(link.value);
+    status.textContent = 'Page link copied.';
+  } catch {
+    link.hidden = false;
+    link.focus();
+    link.select();
+    status.textContent = 'Select and copy the page link.';
+  }
+};
+</script>
+</body>
+</html>

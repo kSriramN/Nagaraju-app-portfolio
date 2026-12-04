@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paisa Tracker | Nagaraju Kanapuram</title>
+<meta name="description" content="Track expenses and manage a budget in your browser.">
+<link rel="canonical" href="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/paisa-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paisa Tracker | Nagaraju Kanapuram">
+<meta property="og:description" content="Track expenses and manage a budget in your browser.">
+<meta property="og:url" content="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/paisa-tracker/">
+<link rel="stylesheet" href="../../spotlights.css">
+</head>
+<body class="story" style="--accent:#95e1bb">
+<main>
+<nav><a href="../../">Nagaraju Kanapuram’s app shelf</a></nav>
+<article>
+<span class="spot-icon" aria-hidden="true">₹</span>
+<p class="story-meta">Finance · Web</p>
+<h1>Paisa Tracker</h1>
+<p class="lead">Track expenses and manage a budget in your browser.</p>
+<h2>Where did my spending go?</h2>
+<p>Try it after a grocery run. Record what you spent while the amount is fresh, then use that entry when you review your budget.</p>
+<div class="links"><a class="launch" href="https://ksriramn.github.io/Paisa_trac_ker/">Open Paisa Tracker</a>
+<button type="button" id="copy" hidden>Copy page link</button></div>
+<p role="status" id="status"></p>
+<input id="manual" aria-label="Page link to copy" readonly hidden value="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/paisa-tracker/">
+</article>
+</main>
+<script>
+const copy = document.getElementById('copy');
+copy.hidden = false;
+copy.onclick = async () => {
+  const status = document.getElementById('status');
+  const link = document.getElementById('manual');
+  try {
+    await navigator.clipboard.writeText(link.value);
+    status.textContent = 'Page link copied.';
+  } catch {
+    link.hidden = false;
+    link.focus();
+    link.select();
+    status.textContent = 'Select and copy the page link.';
+  }
+};
+</script>
+</body>
+</html>

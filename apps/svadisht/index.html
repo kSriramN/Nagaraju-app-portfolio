@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Svadisht | Nagaraju Kanapuram</title>
+<meta name="description" content="Find recipe ideas when the family needs a change from the usual meals.">
+<link rel="canonical" href="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/svadisht/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Svadisht | Nagaraju Kanapuram">
+<meta property="og:description" content="Find recipe ideas when the family needs a change from the usual meals.">
+<meta property="og:url" content="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/svadisht/">
+<link rel="stylesheet" href="../../spotlights.css">
+</head>
+<body class="story" style="--accent:#ffba8f">
+<main>
+<nav><a href="../../">Nagaraju Kanapuram’s app shelf</a></nav>
+<article>
+<span class="spot-icon" aria-hidden="true">🍛</span>
+<p class="story-meta">Food · Android</p>
+<h1>Svadisht</h1>
+<p class="lead">Find recipe ideas when the family needs a change from the usual meals.</p>
+<h2>What should we cook today?</h2>
+<p>Start with your next family dinner. Browse recipes, pick one dish together, and give it a place on this week’s menu.</p>
+<div class="links"><a class="launch" href="https://play.google.com/store/apps/details?id=com.intellramtech.svadisht">View on Google Play</a>
+<button type="button" id="copy" hidden>Copy page link</button></div>
+<p role="status" id="status"></p>
+<input id="manual" aria-label="Page link to copy" readonly hidden value="https://ksriramn.github.io/Nagaraju-app-portfolio/apps/svadisht/">
+</article>
+</main>
+<script>
+const copy = document.getElementById('copy');
+copy.hidden = false;
+copy.onclick = async () => {
+  const status = document.getElementById('status');
+  const link = document.getElementById('manual');
+  try {
+    await navigator.clipboard.writeText(link.value);
+    status.textContent = 'Page link copied.';
+  } catch {
+    link.hidden = false;
+    link.focus();
+    link.select();
+    status.textContent = 'Select and copy the page link.';
+  }
+};
+</script>
+</body>
+</html>
