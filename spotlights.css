@@ -1,0 +1,19 @@
+.spotlights {margin: 0 0 24px;color:var(--text,#fff)}
+.spotlights h2 {font-size:1.15rem;margin:0 0 .75rem}
+.spot-link {display:flex;align-items:center;gap:1rem;padding:1rem 0;border-top:1px solid var(--line,#394355);color:inherit;text-decoration:none}
+.spot-link:hover strong,.spot-link:focus-visible strong {text-decoration:underline}
+.spot-icon {display:grid;place-items:center;color:#101827;background:var(--accent);width:3rem;height:3rem;flex-shrink:0;border-radius:.8rem;font:700 1.5rem system-ui}
+.spot-link small,.story-meta {display:block;color:var(--muted,#b8c4d5);font:500 .875rem/1.5 system-ui}
+.spot-link strong {font-size:1.05rem;line-height:1.45}
+.story {margin:0;background:#0b1220;color:#f4f7fc;font:1rem/1.6 system-ui,sans-serif}
+.story main {max-width:42rem;margin:auto;padding:2rem 1.25rem 4rem}
+.story a {color:inherit;text-underline-offset:.22em}
+.story article {margin-top:3rem;border-top:1px solid #455062;padding-top:2rem}
+.story .spot-icon {width:4rem;height:4rem;font-size:2rem}
+.story h1 {font-size:clamp(2.4rem,8vw,4rem);line-height:1.05;letter-spacing:-.045em;margin:.6rem 0 1rem}
+.story .lead {font-size:1.25rem}
+.story h2 {font-size:1.3rem;margin:2rem 0 .4rem}
+.story .launch {display:inline-block;background:var(--accent);color:#101827;text-decoration:none;border-radius:.65rem;padding:.75rem 1.2rem;font-weight:700}
+.story button {font:inherit;background:transparent;color:inherit;border:1px solid #7c889d;border-radius:.65rem;padding:.72rem 1rem;cursor:pointer}
+.story .links {display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.story input {box-sizing:border-box;width:100%;padding:.7rem;font:inherit}
