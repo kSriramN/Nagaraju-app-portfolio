@@ -213,7 +213,7 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 .drawer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px;margin-top:14px}
 @media(max-width:359px){.drawer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:540px){.drawer-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#drawer a{display:block;min-width:0;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+#drawer a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;display:block;min-width:0;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 #drawer .app-icon{width:min(56px,90%);height:auto;aspect-ratio:1;border-radius:32%;margin:0 auto 8px;font-size:26px;color:white;box-shadow:inset 0 2px 3px #ffffff38,0 5px 12px #0003}
 #drawer a:active{transform:scale(.94)}
 .capsule{text-align:left;align-items:flex-start}
@@ -243,7 +243,7 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 <section class="hero">
   <h1>Ideas turned into apps.</h1>
   <p>Technology enthusiast and app builder who uses AI and technology to create useful solutions for everyday problems.</p>
-  <div class="meta"><span id="totalMeta">11 apps</span><span>Web + Android</span><span>Always building</span></div>
+  <div class="meta"><span id="totalMeta">23 apps</span><span>Web + Android</span><span>Always building</span></div>
 </section>
 
 <section class="spotlights" aria-labelledby="spot-title">
@@ -280,12 +280,13 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
     <button id="addBtn">＋ Add new app</button>
     <button id="categoryBtn">＋ Add category</button>
     <button id="manageBtn">Organize apps</button>
+    <button hidden id="restoreLinks">Restore hidden portfolio links</button>
     <button id="backup">Download backup</button>
     <button id="restore">Restore backup</button>
     <input hidden type="file" accept=".json,application/json" id="file">
     <button id="checkUpdate" aria-describedby="updateStatus">↻ Check for updates</button>
     <div id="updateStatus" role="status"></div>
-    <div class="menu-note">Apps and categories are saved in this browser.</div>
+    <div class="menu-note">Hold an icon to remove it from Daily. Changes are saved in this browser.</div>
   </div>
 </div>
 
@@ -307,7 +308,7 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
         <label>Short description<input id="fDesc" required placeholder="What does it do?"></label>
         <label>Category<select id="fCat">
           <option>Productivity</option><option>Finance</option><option>Shopping</option><option>Lifestyle</option>
-          <option>Spiritual</option><option>Food</option><option>Utility</option><option>Game</option><option>Other</option>
+          <option>Spiritual</option><option>Food</option><option>Utility</option><option>Game</option><option>Learning</option><option>Other</option>
         </select></label>
         <label>Platform<select id="fPlatform"><option>Web</option><option>Android</option></select></label>
       </div>
@@ -345,6 +346,18 @@ const builtIn=[
  {name:"SaveKart",cat:"Shopping",type:"Web",icon:"🛒",color:"#e93577",desc:"Turn receipts into reusable shopping lists in English or Telugu.",tags:["Shopping","MVP"],url:"https://savekart-mvp.netlify.app"},
  {name:"Daampatyam",cat:"Lifestyle",type:"Web",icon:"♡",color:"#ed7d22",desc:"Save memories from your relationship in private chapters.",tags:["Lifestyle","Relationships"],url:"https://daampatyam.netlify.app/"},
  {name:"Antar Yatra",cat:"Spiritual",type:"Web",icon:"🪷",color:"#8355d8",desc:"Make time for reflection with mantras, darshan and sankalpa.",tags:["Spiritual","Reflection"],url:"https://antar-yatra.netlify.app/"},
+ {"name":"Sanskritam","cat":"Learning","type":"Web","icon":"अ","color":"#8052ba","desc":"Build a personal library for learning Sanskrit.","url":"https://ksriramn.github.io/Samskrutha_Bodhini/"},
+ {"name":"LinkSnap","cat":"Utility","type":"Web","icon":"↗","color":"#167da8","desc":"Extract selectable text and links from screenshots.","url":"https://ksriramn.github.io/link-Snap/"},
+ {"name":"Triad","cat":"Lifestyle","type":"Web","icon":"△","color":"#5574ca","desc":"Explore connections between situations, thoughts and behavior.","url":"https://ksriramn.github.io/Triad_Self_insight/"},
+ {"name":"Saved Sentences","cat":"Learning","type":"Web","icon":"❝","color":"#6d5dfc","desc":"Keep a private collection of sentences on your device.","url":"https://ksriramn.github.io/SavedSentences/"},
+ {"name":"PWA Notification Test","cat":"Utility","type":"Web","icon":"🔔","color":"#276ea8","desc":"Test notifications in your browser.","url":"https://ksriramn.github.io/PWA_test/"},
+ {"name":"Atomic Habits","cat":"Lifestyle","type":"Web","icon":"✓","color":"#27875b","desc":"Track small daily habits and build consistency.","url":"https://ksriramn.github.io/Atomic-habits/"},
+ {"name":"Build Log","cat":"Productivity","type":"Web","icon":"▱","color":"#3a719a","desc":"Track your projects and their progress.","url":"https://ksriramn.github.io/My_page/"},
+ {"name":"AT Assignment Tracker","cat":"Productivity","type":"Web","icon":"☑","color":"#4565df","desc":"Organize assignments and follow their progress.","url":"https://ksriramn.github.io/Assignment_tracker/"},
+ {"name":"ScrapLoop","cat":"Lifestyle","type":"Web","icon":"♻","color":"#158462","desc":"Explore how local scrap collection works in this prototype.","url":"https://ksriramn.github.io/ScrapLoop/"},
+ {"name":"MyTube","cat":"Lifestyle","type":"Web","icon":"▶","color":"#cf3749","desc":"Add videos from your device to a personal video library.","url":"https://ksriramn.github.io/MyTube/"},
+ {"name":"Daybreak","cat":"Productivity","type":"Web","icon":"☀","color":"#d26c2e","desc":"Plan your day and organize tasks.","url":"https://ksriramn.github.io/My_Day/"},
+ {"name":"CardWise","cat":"Finance","type":"Web","icon":"▰","color":"#0d6675","desc":"Choose a credit card for your next payment.","url":"https://ksriramn.github.io/Card_Advisor/"},
  {name:"Svadisht",cat:"Food",type:"Android",icon:"🍛",color:"#e34e37",desc:"Browse recipes together and plan the family’s weekly menu.",tags:["Food","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.svadisht"},
  {name:"Intent Launcher",cat:"Utility",type:"Android",icon:"⌘",color:"#5b4be1",desc:"Go straight to the app you picked up your phone to use.",tags:["Utility","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.intentlauncher"},
  {name:"Festival Pop Adventure",cat:"Game",type:"Android",icon:"🎮",color:"#e84e82",desc:"Play through colorful festival levels designed for kids.",tags:["Game","Kids"],url:"https://play.google.com/store/apps/details?id=com.intellRamTech.festivalpopadventure"}
@@ -359,11 +372,12 @@ const validUrl=url=>{
 function validate(data){
  const nonempty=v=>typeof v==="string"&&v.trim();
  if(data?.version!==1||!Array.isArray(data.apps)||!Array.isArray(data.categories)||
+    (data.hidden!==undefined&&(!Array.isArray(data.hidden)||!data.hidden.every(nonempty)))||
     !data.categories.every(nonempty)||!Array.isArray(data.assignments)||
     !data.assignments.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(nonempty))||
     !data.apps.every(a=>a&&[a.name,a.desc,a.cat,a.url].every(nonempty)&&validUrl(a.url)&&["Web","Android"].includes(a.type)))
    throw Error("Invalid backup");
- return {version:1,categories:[...new Set(data.categories)],assignments:data.assignments,
+ return {version:1,hidden:[...new Set(data.hidden||[])],categories:[...new Set(data.categories)],assignments:data.assignments,
    apps:data.apps.map(({name,desc,cat,url,type})=>({name,desc,cat,url,type,icon:Array.from(name)[0],color:"#32699c"}))};
 }
 function readLibrary(){
@@ -376,7 +390,7 @@ try{
  daily=localStorage.getItem("portfolioView")==="daily";
 }catch{
  blocked=true;
- library={version:1,apps:[],categories:[],assignments:[]};
+ library={version:1,hidden:[],apps:[],categories:[],assignments:[]};
 }
 function save(data){
  try{
@@ -418,13 +432,58 @@ function switchView(value){
 byId("daily").onclick=()=>switchView(true);
 byId("showcase").onclick=()=>switchView(false);
 byId("searchApps").oninput=render;
+function removeDaily(app){
+ const index=library.apps.indexOf(app);
+ const personal=index!==-1;
+ const message=personal?"Delete this personal shortcut?":"You can restore it in Settings.";
+ if(!confirm("Remove "+app.name+" from Daily? "+message))return;
+ const next=personal
+   ? {...library,apps:library.apps.filter((_,i)=>i!==index)}
+   : {...library,hidden:[...library.hidden,app.url]};
+ if(save(next))render();
+}
+byId("restoreLinks").onclick=()=>{
+ if(save({...library,hidden:[]}))render();
+};
+function enableRemoval(link,app){
+ let timer,held=false;
+ const cancel=()=>clearTimeout(timer);
+ link.draggable=false;
+ link.onpointerdown=e=>{
+   cancel();
+   if(!e.isPrimary||e.button!==0)return;
+   held=false;
+   const {clientX,clientY}=e;
+   link.onpointermove=move=>{
+     if(Math.hypot(move.clientX-clientX,move.clientY-clientY)>10)cancel();
+   };
+   timer=setTimeout(()=>{
+     if(!link.isConnected)return;
+     held=true;
+     if(e.pointerType!=="touch")removeDaily(app);
+   },550);
+ };
+ // Keep the tile in place until release so a synthetic tap cannot hit its neighbor.
+ link.addEventListener("touchend",e=>{
+   if(!held)return;
+   e.preventDefault();
+   removeDaily(app);
+ },{passive:false});
+ link.onpointerup=link.onpointerleave=link.onpointercancel=cancel;
+ link.oncontextmenu=e=>e.preventDefault();
+ link.onclick=e=>{if(held&&e.detail>0)e.preventDefault()};
+ link.onkeydown=e=>{
+   if(e.key==="Delete"&&!e.repeat)removeDaily(app);
+ };
+}
 function render(){
  document.body.classList.toggle("daily",daily);
  byId("daily").setAttribute("aria-pressed",daily);
  byId("showcase").setAttribute("aria-pressed",!daily);
  const drawer=byId("drawer"),filters=byId("filters");
  drawer.hidden=byId("searchApps").hidden=!daily;
- const apps=daily?dailyApps():builtIn;
+ byId("restoreLinks").hidden=!library.hidden.length;
+ const apps=daily?dailyApps().filter(a=>library.apps.includes(a)||!library.hidden.includes(a.url)):builtIn;
  const cats=daily?categories():[...new Set(apps.map(a=>a.cat))];
  filters.replaceChildren();
  for(const category of ["All",...cats]){
@@ -451,6 +510,7 @@ function render(){
      for(const a of group){
        const link=document.createElement("a");
        link.href=a.url;
+       enableRemoval(link,a);
        const icon=document.createElement("span");
        icon.className="app-icon";
        icon.style.setProperty("--ic",a.color);
