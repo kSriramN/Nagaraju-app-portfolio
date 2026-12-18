@@ -207,9 +207,13 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 .views button{flex:1;border:none;background:none;color:#bdd0e6;font:600 14px system-ui;border-radius:22px;height:40px}
 .views [aria-pressed=true]{background:#92dbff;color:#082038!important}
 #searchApps{width:100%;padding:14px 18px;background:#142236;color:white;border:1px solid var(--line);border-radius:28px;margin:20px 0 12px;font-size:16px}
-#drawer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px;margin-top:14px}
-@media(min-width:540px){#drawer{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#drawer a{text-align:center;text-decoration:none;color:#edf5ff;font:500 12px/1.35 system-ui;overflow-wrap:anywhere}
+#drawer h2{font:600 15px system-ui;color:var(--text);margin:12px 0 0}
+#drawer section+section{margin-top:26px;border-top:1px solid var(--line);padding-top:6px}
+#drawer .app-label{display:block;color:var(--text);font:600 12px/1.32 system-ui;text-wrap:balance}
+.drawer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px;margin-top:14px}
+@media(max-width:359px){.drawer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:540px){.drawer-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#drawer a{display:block;min-width:0;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 #drawer .app-icon{width:min(56px,90%);height:auto;aspect-ratio:1;border-radius:32%;margin:0 auto 8px;font-size:26px;color:white;box-shadow:inset 0 2px 3px #ffffff38,0 5px 12px #0003}
 #drawer a:active{transform:scale(.94)}
 .capsule{text-align:left;align-items:flex-start}
@@ -413,15 +417,31 @@ function render(){
  const visible=apps.filter(a=>(current==="All"||a.cat===current)&&a.name.toLowerCase().includes(query));
  drawer.replaceChildren();
  if(daily){
-   for(const a of visible.sort((a,b)=>a.name.localeCompare(b.name))){
-     const link=document.createElement("a"),icon=document.createElement("span");
-     link.href=a.url;
-     icon.className="app-icon";
-     icon.style.setProperty("--ic",a.color);
-     icon.setAttribute("aria-hidden","true");
-     icon.textContent=a.icon;
-     link.append(icon,a.name);
-     drawer.append(link);
+   visible.sort((a,b)=>a.name.localeCompare(b.name));
+   for(const type of ["Web","Android"]){
+     const group=visible.filter(a=>a.type===type);
+     if(!group.length)continue;
+     const section=document.createElement("section");
+     const heading=document.createElement("h2");
+     heading.textContent=type+" apps";
+     const grid=document.createElement("div");
+     grid.className="drawer-grid";
+     for(const a of group){
+       const link=document.createElement("a");
+       link.href=a.url;
+       const icon=document.createElement("span");
+       icon.className="app-icon";
+       icon.style.setProperty("--ic",a.color);
+       icon.setAttribute("aria-hidden","true");
+       icon.textContent=a.icon;
+       const label=document.createElement("span");
+       label.className="app-label";
+       label.textContent=a.name;
+       link.append(icon,label);
+       grid.append(link);
+     }
+     section.append(heading,grid);
+     drawer.append(section);
    }
    if(!visible.length)drawer.innerHTML='<p style="grid-column:1/-1">No matches. Clear your search or use ☰ to add or organize apps.</p>';
    return;
