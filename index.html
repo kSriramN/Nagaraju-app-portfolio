@@ -202,6 +202,26 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
   .meta span{color:#d4deea !important}
 }
 
+[hidden],.daily :is(.hero,.spotlights,.web,.android,footer),body:not(.daily) #menuBtn{display:none!important}
+.views{display:flex;background:#111e31;border-radius:24px;padding:4px;margin-top:14px}
+.views button{flex:1;border:none;background:none;color:#bdd0e6;font:600 14px system-ui;border-radius:22px;height:40px}
+.views [aria-pressed=true]{background:#92dbff;color:#082038!important}
+#searchApps{width:100%;padding:14px 18px;background:#142236;color:white;border:1px solid var(--line);border-radius:28px;margin:20px 0 12px;font-size:16px}
+#drawer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px;margin-top:14px}
+@media(min-width:540px){#drawer{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#drawer a{text-align:center;text-decoration:none;color:#edf5ff;font:500 12px/1.35 system-ui;overflow-wrap:anywhere}
+#drawer .app-icon{width:min(56px,90%);height:auto;aspect-ratio:1;border-radius:32%;margin:0 auto 8px;font-size:26px;color:white;box-shadow:inset 0 2px 3px #ffffff38,0 5px 12px #0003}
+#drawer a:active{transform:scale(.94)}
+.capsule{text-align:left;align-items:flex-start}
+@media(max-width:480px){.shelf{grid-template-columns:1fr}}
+#filters button{font-size:12px;min-height:40px}
+.info small{white-space:normal;font:400 12px/1.45 system-ui;margin:5px 0}
+.info h3{white-space:normal;font-size:15px}
+.menu-box{max-height:75vh;overflow:auto}
+#organize{color:white;margin:auto;background:#101c30}
+#organize::backdrop{background:#0009}
+#organize label{display:block;margin:16px 0}
+#organize select{display:block;width:100%;padding:12px}
 </style>
 </head>
 <body>
@@ -211,6 +231,7 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
     <div class="name">Nagaraju <span>Kanapuram</span></div>
     <button class="menu" id="menuBtn" aria-label="Settings">☰</button>
   </div>
+<nav class="views" aria-label="View"><button id="showcase">Showcase</button><button id="daily">Daily</button></nav>
 </header>
 
 <main>
@@ -227,15 +248,9 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 <a class="spot-link" href="apps/intent-launcher/"><span class="spot-icon" aria-hidden="true" style="--accent:#c4b3ff">⌘</span><span><small>Intent Launcher · Focus · Android</small><strong>Can I open my phone with a purpose?</strong></span></a>
 </section>
 
-<div class="toolbar" id="filters">
-  <button class="filter active" data-filter="All">All</button>
-  <button class="filter" data-filter="Productivity">Productivity</button>
-  <button class="filter" data-filter="Finance">Finance</button>
-  <button class="filter" data-filter="Shopping">Shopping</button>
-  <button class="filter" data-filter="Lifestyle">Lifestyle</button>
-  <button class="filter" data-filter="Spiritual">Spiritual</button>
-  <button class="filter" data-filter="Android">Android</button>
-</div>
+<input hidden type="search" id="searchApps" placeholder="Search apps" aria-label="Search apps">
+<div class="toolbar" id="filters"></div>
+<div hidden id="drawer"></div>
 
 <section class="web">
   <div class="section-label"><h2>Web shelf</h2><span class="count" id="webCount"></span></div>
@@ -258,11 +273,22 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 <div class="menu-panel" id="menuPanel">
   <div class="menu-box">
     <button id="addBtn">＋ Add new app</button>
-    <button id="clearBtn">↻ Reset added apps</button>
-    <div class="menu-note">New apps are saved in this browser.</div>
+    <button id="categoryBtn">＋ Add category</button>
+    <button id="manageBtn">Organize apps</button>
+    <button id="backup">Download backup</button>
+    <button id="restore">Restore backup</button>
+    <input hidden type="file" accept=".json,application/json" id="file">
+    <div class="menu-note">Apps and categories are saved in this browser.</div>
   </div>
 </div>
 
+<dialog class="form-box" id="organize">
+ <h3>Organize apps</h3>
+ <label>App<select id="chosenApp"></select></label>
+ <label>Category<select id="chosenCat"></select></label>
+ <button id="removeApp" class="cancel">Remove shortcut</button>
+ <div class="actions"><button class="cancel" id="cancelEdit">Cancel</button><button class="save" id="applyEdit">Save</button></div>
+</dialog>
 <div class="modal" id="modal">
   <div class="form-box">
     <h3>Add new app</h3>
@@ -285,78 +311,151 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 
 <script>
 const builtIn=[
- {name:"Book-ed",cat:"Productivity",type:"Web",icon:"🔖",color:"#653dc7",desc:"Save, organise and revisit important bookmarks in one place.",tags:["Bookmarks","Utility"],url:"https://ksriramn.github.io/Book-ed/"},
- {name:"FocusFlow",cat:"Productivity",type:"Web",icon:"✓",color:"#15964a",desc:"Stay focused, plan tasks and get more done with a minimal interface.",tags:["Tasks","Productivity"],url:"https://ksriramn.github.io/focusflow/"},
- {name:"Time Tracker",cat:"Productivity",type:"Web",icon:"◷",color:"#e97910",desc:"Track time spent on tasks and understand where your working hours go.",tags:["Time","Tasks"],url:"https://ksriramn.github.io/Time_tracker/"},
- {name:"Diksuchi",cat:"Productivity",type:"Web",icon:"➤",color:"#208de8",desc:"Plan, prioritise and achieve your goals with clarity and direction.",tags:["Tasks","Planning"],url:"https://ksriramn.github.io/Diksuchi/"},
- {name:"Paisa Tracker",cat:"Finance",type:"Web",icon:"₹",color:"#19a957",desc:"Track expenses, manage budgets and take a clearer view of your finances.",tags:["Expenses","Finance"],url:"https://ksriramn.github.io/Paisa_trac_ker/"},
- {name:"SaveKart",cat:"Shopping",type:"Web",icon:"🛒",color:"#e93577",desc:"Smart shopping made simple — discover, compare and save.",tags:["Shopping","MVP"],url:"https://savekart-mvp.netlify.app"},
- {name:"Daampatyam",cat:"Lifestyle",type:"Web",icon:"♡",color:"#ed7d22",desc:"A lifestyle experience exploring relationships, understanding and everyday married life.",tags:["Lifestyle","Relationships"],url:"https://daampatyam.netlify.app/"},
- {name:"Antar Yatra",cat:"Spiritual",type:"Web",icon:"🪷",color:"#8355d8",desc:"A spiritual companion for reflection, sankalpa, darshan, mantras and inner growth.",tags:["Spiritual","Reflection"],url:"https://antar-yatra.netlify.app/"},
- {name:"Svadisht",cat:"Food",type:"Android",icon:"🍛",color:"#e34e37",desc:"Discover food, recipes and a delightful mobile experience.",tags:["Food","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.svadisht"},
- {name:"Intent Launcher",cat:"Utility",type:"Android",icon:"⌘",color:"#5b4be1",desc:"Quick access to Android intents and actions through a lightweight launcher.",tags:["Utility","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.intentlauncher"},
- {name:"Festival Pop Adventure",cat:"Game",type:"Android",icon:"🎮",color:"#e84e82",desc:"A fun game for children with colourful levels and playful adventures.",tags:["Game","Kids"],url:"https://play.google.com/store/apps/details?id=com.intellRamTech.festivalpopadventure"}
+ {name:"Book-ed",cat:"Productivity",type:"Web",icon:"🔖",color:"#653dc7",desc:"Organize Chrome bookmarks so you can find saved pages again.",tags:["Bookmarks","Utility"],url:"https://ksriramn.github.io/Book-ed/"},
+ {name:"FocusFlow",cat:"Productivity",type:"Web",icon:"✓",color:"#15964a",desc:"Get meeting alerts and review your day at a glance.",tags:["Tasks","Productivity"],url:"https://ksriramn.github.io/focusflow/"},
+ {name:"Time Tracker",cat:"Productivity",type:"Web",icon:"◷",color:"#e97910",desc:"Log time by task and see where your hours went.",tags:["Time","Tasks"],url:"https://ksriramn.github.io/Time_tracker/"},
+ {name:"Diksuchi",cat:"Productivity",type:"Web",icon:"➤",color:"#208de8",desc:"Group reminders into lists and check off completed tasks.",tags:["Tasks","Planning"],url:"https://ksriramn.github.io/Diksuchi/"},
+ {name:"Paisa Tracker",cat:"Finance",type:"Web",icon:"₹",color:"#19a957",desc:"Record expenses and see how your spending fits your budget.",tags:["Expenses","Finance"],url:"https://ksriramn.github.io/Paisa_trac_ker/"},
+ {name:"SaveKart",cat:"Shopping",type:"Web",icon:"🛒",color:"#e93577",desc:"Turn receipts into reusable shopping lists in English or Telugu.",tags:["Shopping","MVP"],url:"https://savekart-mvp.netlify.app"},
+ {name:"Daampatyam",cat:"Lifestyle",type:"Web",icon:"♡",color:"#ed7d22",desc:"Save memories from your relationship in private chapters.",tags:["Lifestyle","Relationships"],url:"https://daampatyam.netlify.app/"},
+ {name:"Antar Yatra",cat:"Spiritual",type:"Web",icon:"🪷",color:"#8355d8",desc:"Make time for reflection with mantras, darshan and sankalpa.",tags:["Spiritual","Reflection"],url:"https://antar-yatra.netlify.app/"},
+ {name:"Svadisht",cat:"Food",type:"Android",icon:"🍛",color:"#e34e37",desc:"Browse recipes together and plan the family’s weekly menu.",tags:["Food","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.svadisht"},
+ {name:"Intent Launcher",cat:"Utility",type:"Android",icon:"⌘",color:"#5b4be1",desc:"Go straight to the app you picked up your phone to use.",tags:["Utility","Android"],url:"https://play.google.com/store/apps/details?id=com.intellramtech.intentlauncher"},
+ {name:"Festival Pop Adventure",cat:"Game",type:"Android",icon:"🎮",color:"#e84e82",desc:"Play through colorful festival levels designed for kids.",tags:["Game","Kids"],url:"https://play.google.com/store/apps/details?id=com.intellRamTech.festivalpopadventure"}
 ];
 
+const byId=id=>document.getElementById(id);
+const defaults=Array.from(byId("fCat").options,o=>o.value);
 const key="nagaraju_app_shelf_v1";
-const getCustom=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}};
-const saveCustom=x=>localStorage.setItem(key,JSON.stringify(x));
-const all=()=>[...builtIn,...getCustom()];
+const validUrl=url=>{
+ try{return /^https?:\/\//i.test(url)&&!!new URL(url).hostname}catch{return false}
+};
+function validate(data){
+ const nonempty=v=>typeof v==="string"&&v.trim();
+ if(data?.version!==1||!Array.isArray(data.apps)||!Array.isArray(data.categories)||
+    !data.categories.every(nonempty)||!Array.isArray(data.assignments)||
+    !data.assignments.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(nonempty))||
+    !data.apps.every(a=>a&&[a.name,a.desc,a.cat,a.url].every(nonempty)&&validUrl(a.url)&&["Web","Android"].includes(a.type)))
+   throw Error("Invalid backup");
+ return {version:1,categories:[...new Set(data.categories)],assignments:data.assignments,
+   apps:data.apps.map(({name,desc,cat,url,type})=>({name,desc,cat,url,type,icon:Array.from(name)[0],color:"#32699c"}))};
+}
+function readLibrary(){
+ const saved=JSON.parse(localStorage.getItem(key)||"[]");
+ return validate(Array.isArray(saved)?{version:1,apps:saved,categories:[],assignments:[]}:saved);
+}
+let library,daily=false,blocked=false;
+try{
+ library=readLibrary();
+ daily=localStorage.getItem("portfolioView")==="daily";
+}catch{
+ blocked=true;
+ library={version:1,apps:[],categories:[],assignments:[]};
+}
+function save(data){
+ try{
+   if(blocked)throw Error();
+   const next=validate(data);
+   localStorage.setItem(key,JSON.stringify(next));
+   library=next;
+   return true;
+ }catch{alert("Could not save your library. Check browser storage.");return false}
+}
+function categories(){
+ return [...new Set([...defaults,...library.categories,...library.apps.map(a=>a.cat),...library.assignments.map(pair=>pair[1])])];
+}
+function dailyApps(){
+ const overrides=new Map(library.assignments);
+ return [...builtIn.map(a=>({...a,cat:overrides.get(a.url)||a.cat})),...library.apps];
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let current="All";
 
-function capsule(a,index,isCustom){
+function capsule(a){
  const el=document.createElement("button");
  el.type="button";el.className="capsule";el.dataset.cat=a.cat;el.dataset.type=a.type;
  el.innerHTML=`<span class="app-icon" style="--ic:${esc(a.color||"#254a7b")}">${esc(a.icon||"✦")}</span>
- <span class="info"><h3>${esc(a.name)}</h3><small>${esc(a.cat)}</small><span class="platform">${esc(a.type)}</span></span>`;
- el.onclick=()=>showDetails(a,index,isCustom);
+ <span class="info"><h3>${esc(a.name)}</h3><small>${esc(a.desc)}</small><span class="platform">${esc(a.type)}</span></span>`;
+ el.onclick=()=>showDetails(a);
  return el;
 }
 
-function render(){
- const w=document.getElementById("webShelf"),an=document.getElementById("androidShelf");
- w.innerHTML="";an.innerHTML="";
- const apps=all().filter(a=>current==="All"||a.cat===current||a.type===current);
- let wc=0,ac=0;
- apps.forEach((a)=>{const isCustom=!builtIn.includes(a);const index=isCustom?getCustom().indexOf(a):-1;
-   const el=capsule(a,index,isCustom);
-   if(a.type==="Android"){an.appendChild(el);ac++}else{w.appendChild(el);wc++}
- });
- if(!wc)w.innerHTML='<div class="empty">No apps in this filter.</div>';
- if(!ac)an.innerHTML='<div class="empty">No Android apps in this filter.</div>';
- document.getElementById("webCount").textContent=wc+" apps";
- document.getElementById("androidCount").textContent=ac+" apps";
- document.getElementById("totalMeta").textContent=all().length+" apps";
+function switchView(value){
+ daily=value;
+ try{localStorage.setItem("portfolioView",daily?"daily":"showcase")}catch{}
+ current="All";
+ byId("searchApps").value="";
+ byId("filters").scrollLeft=0;
+ render();
 }
-
-function showDetails(a,index,isCustom){
+byId("daily").onclick=()=>switchView(true);
+byId("showcase").onclick=()=>switchView(false);
+byId("searchApps").oninput=render;
+function render(){
+ document.body.classList.toggle("daily",daily);
+ byId("daily").setAttribute("aria-pressed",daily);
+ byId("showcase").setAttribute("aria-pressed",!daily);
+ const drawer=byId("drawer"),filters=byId("filters");
+ drawer.hidden=byId("searchApps").hidden=!daily;
+ const apps=daily?dailyApps():builtIn;
+ const cats=daily?categories():[...new Set(apps.map(a=>a.cat))];
+ filters.replaceChildren();
+ for(const category of ["All",...cats]){
+   const button=document.createElement("button");
+   button.textContent=category;
+   button.className="filter"+(category===current?" active":"");
+   button.setAttribute("aria-pressed",category===current);
+   button.onclick=()=>{current=category;render();filters.children[cats.indexOf(category)+1].focus()};
+   filters.append(button);
+ }
+ const query=byId("searchApps").value.trim().toLowerCase();
+ const visible=apps.filter(a=>(current==="All"||a.cat===current)&&a.name.toLowerCase().includes(query));
+ drawer.replaceChildren();
+ if(daily){
+   for(const a of visible.sort((a,b)=>a.name.localeCompare(b.name))){
+     const link=document.createElement("a"),icon=document.createElement("span");
+     link.href=a.url;
+     icon.className="app-icon";
+     icon.style.setProperty("--ic",a.color);
+     icon.setAttribute("aria-hidden","true");
+     icon.textContent=a.icon;
+     link.append(icon,a.name);
+     drawer.append(link);
+   }
+   if(!visible.length)drawer.innerHTML='<p style="grid-column:1/-1">No matches. Clear your search or use ☰ to add or organize apps.</p>';
+   return;
+ }
+ for(const type of ["Web","Android"]){
+   const id=type.toLowerCase(),shelf=byId(id+"Shelf");
+   const group=visible.filter(a=>a.type===type);
+   shelf.parentElement.hidden=!group.length;
+   shelf.replaceChildren(...group.map(a=>capsule(a)));
+   byId(id+"Count").textContent=group.length+(group.length===1?" app":" apps");
+ }
+ byId("totalMeta").textContent=builtIn.length+" apps";
+}
+function showDetails(a){
  const tags=(a.tags||[a.cat,a.type]).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
  document.getElementById("sheet").innerHTML=`
  <div class="sheet-head"><span class="app-icon" style="--ic:${esc(a.color||"#254a7b")}">${esc(a.icon||"✦")}</span>
  <div><h3>${esc(a.name)}</h3><div class="category">${esc(a.type)} · ${esc(a.cat)}</div></div>
  <button class="close" id="closeSheet">×</button></div>
  <p>${esc(a.desc)}</p><div class="tags">${tags}</div>
- <a class="open-btn" href="${esc(a.url)}" target="_blank" rel="noopener">Open ${esc(a.name)} ↗</a>
- ${isCustom?`<button class="open-btn" id="deleteCustom" style="margin-top:8px;background:transparent;border:1px solid var(--line);color:#9aa9bd">Remove from shelf</button>`:""}`;
+ <a class="open-btn" href="${esc(a.url)}" target="_blank" rel="noopener">Open ${esc(a.name)} ↗</a>`;
  document.getElementById("details").classList.add("open");
  document.getElementById("closeSheet").onclick=closeDetails;
- if(isCustom)document.getElementById("deleteCustom").onclick=()=>{const x=getCustom();x.splice(index,1);saveCustom(x);closeDetails();render()};
 }
 function closeDetails(){document.getElementById("details").classList.remove("open")}
 document.getElementById("details").onclick=e=>{if(e.target.id==="details")closeDetails()};
-
-document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");current=b.dataset.filter;render();
-});
 
 const panel=document.getElementById("menuPanel");
 document.getElementById("menuBtn").onclick=()=>panel.classList.toggle("open");
 panel.onclick=e=>{if(e.target===panel)panel.classList.remove("open")};
 
 document.getElementById("addBtn").onclick=()=>{
+ byId("fCat").replaceChildren(...categories().map(c=>new Option(c,c)));
+ if(current!=="All")byId("fCat").value=current;
  panel.classList.remove("open");document.getElementById("modal").classList.add("open");document.getElementById("fName").focus();
 };
 document.getElementById("formCancel").onclick=()=>{document.getElementById("modal").classList.remove("open");document.getElementById("form").reset()};
@@ -364,14 +463,73 @@ document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")document.g
 
 document.getElementById("form").onsubmit=e=>{
  e.preventDefault();
- const a={name:fName.value.trim(),url:fUrl.value.trim(),desc:fDesc.value.trim(),cat:fCat.value,type:fPlatform.value,
-   icon:({Productivity:"✓",Finance:"₹",Shopping:"🛒",Lifestyle:"♡",Spiritual:"🪷",Food:"🍛",Utility:"⌘",Game:"🎮",Other:"✦"})[fCat.value],
-   color:"#254a7b",tags:[fCat.value,fPlatform.value]};
- if(!a.name||!a.desc||!/^https?:\/\//i.test(a.url))return;
- const x=getCustom();x.push(a);saveCustom(x);document.getElementById("formCancel").click();render();
+ const a={name:byId("fName").value.trim(),url:byId("fUrl").value.trim(),desc:byId("fDesc").value.trim(),cat:byId("fCat").value,type:byId("fPlatform").value};
+ if(!a.name||!a.desc||!validUrl(a.url))return alert("Enter a name, description and a valid HTTP or HTTPS link.");
+ if(save({...library,apps:[...library.apps,a]})){
+   byId("formCancel").click();
+   switchView(true);
+ }
 };
 
-
+panel.addEventListener("click",event=>{
+ if(event.target.closest("button"))panel.classList.remove("open");
+});
+byId("categoryBtn").onclick=()=>{
+ const name=prompt("New category name")?.trim();
+ if(!name)return;
+ if(["All",...categories()].some(c=>c.toLowerCase()===name.toLowerCase()))return alert("That category already exists.");
+ if(save({...library,categories:[...library.categories,name]})){
+   current=name;
+   byId("searchApps").value="";
+   render();
+   byId("filters").lastElementChild.scrollIntoView({block:"nearest"});
+   alert("Category added. Use Organize apps or Add new app to fill it.");
+ }
+};
+const editor=byId("organize"),chosen=byId("chosenApp"),category=byId("chosenCat");
+chosen.onchange=()=>{
+ category.value=dailyApps()[chosen.selectedIndex].cat;
+ byId("removeApp").hidden=chosen.selectedIndex<builtIn.length;
+};
+byId("manageBtn").onclick=()=>{
+ chosen.replaceChildren(...dailyApps().map((a,i)=>new Option(a.name,i)));
+ category.replaceChildren(...categories().map(c=>new Option(c,c)));
+ chosen.onchange();
+ editor.showModal();
+};
+byId("cancelEdit").onclick=()=>editor.close();
+function editApp(remove){
+ const i=chosen.selectedIndex,apps=library.apps.slice(),assignments=new Map(library.assignments);
+ if(i<builtIn.length)assignments.set(builtIn[i].url,category.value);
+ else if(remove){
+   if(!confirm("Remove this personal shortcut?"))return;
+   apps.splice(i-builtIn.length,1);
+ }else apps[i-builtIn.length]={...apps[i-builtIn.length],cat:category.value};
+ if(save({...library,apps,assignments:[...assignments]})){
+   editor.close();
+   switchView(true);
+ }
+}
+byId("applyEdit").onclick=()=>editApp(false);
+byId("removeApp").onclick=()=>editApp(true);
+byId("backup").onclick=()=>{
+ if(blocked)return alert("Unable to read your saved library.");
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(library,null,2)],{type:"application/json"}));
+ link.download="daily-apps-"+new Date().toISOString().slice(0,10)+".json";
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+byId("restore").onclick=()=>byId("file").click();
+byId("file").onchange=async event=>{
+ const file=event.target.files[0];
+ if(!file)return;
+ event.target.value="";
+ let data;
+ try{data=validate(JSON.parse(await file.text()))}
+ catch{return alert("Invalid Daily backup. No changes made.")}
+ if(confirm("Replace your shortcuts and category settings with this backup ("+data.apps.length+" personal apps, "+data.categories.length+" custom categories)?")&&save(data))switchView(true);
+};
 render();
 </script>
 </body>
