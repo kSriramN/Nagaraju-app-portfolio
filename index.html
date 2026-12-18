@@ -226,6 +226,7 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 #organize::backdrop{background:#0009}
 #organize label{display:block;margin:16px 0}
 #organize select{display:block;width:100%;padding:12px}
+#updateStatus:not(:empty){padding:4px 12px 10px;font:500 13px/1.45 system-ui;color:var(--text)}
 </style>
 </head>
 <body>
@@ -282,6 +283,8 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
     <button id="backup">Download backup</button>
     <button id="restore">Restore backup</button>
     <input hidden type="file" accept=".json,application/json" id="file">
+    <button id="checkUpdate" aria-describedby="updateStatus">↻ Check for updates</button>
+    <div id="updateStatus" role="status"></div>
     <div class="menu-note">Apps and categories are saved in this browser.</div>
   </div>
 </div>
@@ -314,6 +317,25 @@ footer{padding:35px 2px 0;text-align:center;color:#56667d;font-size:9px}
 </div>
 
 <script>
+// Capture the published markup before rendering personal data or changing styles.
+function markup(doc){
+ return doc.head.innerHTML.trim()+"\n"+doc.body.innerHTML.trim();
+}
+const loadedMarkup=markup(document);
+const updateParam="portfolioRefresh";
+const pageUrl=new URL(location.href);
+function refreshStyles(token){
+ const link=document.querySelector('link[rel="stylesheet"]');
+ if(!link)return;
+ const url=new URL(link.href);
+ url.searchParams.set(updateParam,token);
+ link.href=url.href;
+}
+if(pageUrl.searchParams.has(updateParam)){
+ refreshStyles(pageUrl.searchParams.get(updateParam));
+ pageUrl.searchParams.delete(updateParam);
+ history.replaceState(history.state,"",pageUrl);
+}
 const builtIn=[
  {name:"Book-ed",cat:"Productivity",type:"Web",icon:"🔖",color:"#653dc7",desc:"Organize Chrome bookmarks so you can find saved pages again.",tags:["Bookmarks","Utility"],url:"https://ksriramn.github.io/Book-ed/"},
  {name:"FocusFlow",cat:"Productivity",type:"Web",icon:"✓",color:"#15964a",desc:"Get meeting alerts and review your day at a glance.",tags:["Tasks","Productivity"],url:"https://ksriramn.github.io/focusflow/"},
@@ -492,8 +514,36 @@ document.getElementById("form").onsubmit=e=>{
 };
 
 panel.addEventListener("click",event=>{
- if(event.target.closest("button"))panel.classList.remove("open");
+ if(event.target.closest("button:not(#checkUpdate)"))panel.classList.remove("open");
 });
+byId("checkUpdate").onclick=async event=>{
+ const button=event.currentTarget,status=byId("updateStatus");
+ button.disabled=true;
+ status.textContent="Checking for updates…";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+   const url=new URL(location.href);
+   const token=String(Date.now());
+   url.searchParams.set(updateParam,token);
+   const response=await fetch(url,{cache:"no-store",signal:controller.signal,redirect:"error"});
+   if(!response.ok)throw Error("Update check failed");
+   const latest=new DOMParser().parseFromString(await response.text(),"text/html");
+   if(!latest.querySelector("#drawer")||!latest.querySelector("#menuBtn"))throw Error("Unexpected page");
+   if(markup(latest)===loadedMarkup){
+     refreshStyles(token);
+     status.textContent="Your portfolio is up to date.";
+   }else{
+     status.textContent="Update found. Reloading…";
+     location.replace(url);
+   }
+ }catch{
+   status.textContent="Couldn’t check for updates. Check your connection and try again.";
+ }finally{
+   clearTimeout(timeout);
+   button.disabled=false;
+ }
+};
 byId("categoryBtn").onclick=()=>{
  const name=prompt("New category name")?.trim();
  if(!name)return;
